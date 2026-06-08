@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>نظام إدارة الفواتير - القيد المحاسبي المتكامل</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        /* أقسام النموذج */
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .form-group label {
+            width: 180px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52,152,219,0.3);
+        }
+
+        .result-group {
+            background: #e8f4f8;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .result-group label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .result-value {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+
+        .btn-info {
+            background: #1abc9c;
+        }
+
+        .btn-info:hover {
+            background: #16a085;
+        }
+
+        /* جدول الفواتير */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        tr:hover {
+            background: #f0f0f0;
+        }
+
+        /* أزرار التحكم */
+        .buttons-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .form-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .form-group label {
+                width: 100%;
+            }
+            
+            .form-group input, .form-group select {
+                width: 100%;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📊 نظام إدارة الفواتير - القيد المحاسبي المتكامل</h1>
+        <p>حساب الضريبة 14% - الخصم الضريبي 1% أو 3% - تسجيل الحسابات المحاسبية</p>
+    </div>
+
+    <div class="content">
+        <!-- قسم حساب الضريبة -->
+        <div class="section">
+            <div class="section-title">
+                <span>💰</span>
+                <span>حساب أصل الفاتورة والضريبة</span>
+            </div>
+            <div class="form-group">
+                <label>المبلغ شامل الضريبة (14%):</label>
+                <input type="number" id="amountWithVat" step="0.01" placeholder="أدخل المبلغ">
+                <button onclick="calculate()">🔄 حساب القيم</button>
+            </div>
+            <div class="result-group">
+                <label>📄 أصل الفاتورة (قبل الضريبة):</label>
+                <span class="result-value" id="originalAmount">0.00</span> <span>ج.م</span>
+            </div>
+            <div class="result-group">
+                <label>🧾 قيمة الضريبة (14%):</label>
+                <span class="result-value" id="vatAmount">0.00</span> <span>ج.م</span>
+            </div>
+        </div>
+
+        <!-- قسم الخصم الضريبي -->
+        <div class="section">
+            <div class="section-title">
+                <span>🏷️</span>
+                <span>الخصم تحت حساب الضريبة</span>
+            </div>
+            <div class="form-group">
+                <label>نوع المورد:</label>
+                <select id="taxType" onchange="updateTaxPercent()">
+                    <option value="توريدات">توريدات</option>
+                    <option value="خدمات">خدمات</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>نسبة الخصم الضريبي:</label>
+                <strong id="taxPercentLabel" style="color: #e67e22;">1% (توريدات)</strong>
+            </div>
+            <div class="result-group">
+                <label>💰 قيمة الخصم الضريبي:</label>
+                <span class="result-value" id="discountAmount">0.00</span> <span>ج.م</span>
+            </div>
+            <div class="result-group">
+                <label>✅ صافي المبلغ المستحق:</label>
+                <span class="result-value" id="finalAmount">0.00</span> <span>ج.م</span>
+            </div>
+        </div>
+
+        <!-- قسم الحسابات المحاسبية -->
+        <div class="section">
+            <div class="section-title">
+                <span>📚</span>
+                <span>القيد المحاسبي</span>
+            </div>
+            <div class="form-group">
+                <label style="color: #e74c3c;">📝 اسم الحساب (مدين):</label>
+                <input type="text" id="accountDebit" placeholder="مثال: ح/ المشتريات">
+                <span style="font-size: 12px; color: #e74c3c;">(مدين)</span>
+            </div>
+            <div class="form-group">
+                <label style="color: #27ae60;">📝 اسم الحساب (دائن):</label>
+                <input type="text" id="accountCredit" placeholder="مثال: ح/ الموردين">
+                <span style="font-size: 12px; color: #27ae60;">(دائن)</span>
+            </div>
+        </div>
+
+        <!-- قسم تسجيل الفاتورة -->
+        <div class="section">
+            <div class="section-title">
+                <span>💾</span>
+                <span>تسجيل الفاتورة</span>
+            </div>
+            <div class="form-group">
+                <label>🔢 رقم الفاتورة:</label>
+                <input type="text" id="invoiceNumber" placeholder="أدخل رقم الفاتورة">
+            </div>
+            <div class="form-group">
+                <label>📝 بيان الفاتورة:</label>
+                <input type="text" id="invoiceDescription" placeholder="وصف الفاتورة">
+            </div>
+            <div class="form-group">
+                <label>💵 قيمة الفاتورة المسجلة:</label>
+                <strong id="recordedValue" style="color: #27ae60; font-size: 18px;">0.00 ج.م</strong>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="buttons-bar">
+            <button class="btn-success" onclick="saveInvoice()">💾 حفظ الفاتورة</button>
+            <button class="btn-danger" onclick="clearAll()">🗑️ مسح الكل</button>
+            <button class="btn-warning" onclick="exportToExcel()">📊 تصدير إلى Excel</button>
+            <button class="btn-info" onclick="importFromExcel()">📂 استيراد من Excel</button>
+        </div>
+
+        <!-- جدول الفواتير المسجلة -->
+        <div class="section">
+            <div class="section-title">
+                <span>📋</span>
+                <span>آخر الفواتير المسجلة</span>
+            </div>
+            <div class="table-container">
+                <table id="invoicesTable">
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>رقم الفاتورة</th>
+                            <th>البيان</th>
+                            <th>المبلغ شامل الضريبة</th>
+                            <th>أصل الفاتورة</th>
+                            <th>الضريبة 14%</th>
+                            <th>نوع الخصم</th>
+                            <th>قيمة الخصم</th>
+                            <th>الصافي</th>
+                            <th>الحساب مدين</th>
+                            <th>الحساب دائن</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesTableBody">
+                        <tr>
+                            <td colspan="12" style="text-align: center;">لا توجد فواتير مسجلة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // متغيرات عامة
+    let invoices = [];
+    let currentOriginal = 0;
+    let currentVat = 0;
+    let currentDiscount = 0;
+    let currentFinal = 0;
+
+    // تحميل البيانات من localStorage عند بدء التشغيل
+    function loadData() {
+        const savedData = localStorage.getItem('invoices');
+        if (savedData) {
+            invoices = JSON.parse(savedData);
+            displayInvoices();
+        }
+    }
+
+    // حفظ البيانات في localStorage
+    function saveData() {
+        localStorage.setItem('invoices', JSON.stringify(invoices));
+    }
+
+    // حساب القيم
+    function calculate() {
+        const amountWithVat = parseFloat(document.getElementById('amountWithVat').value);
+        
+        if (isNaN(amountWithVat) || amountWithVat <= 0) {
+            alert('الرجاء إدخال مبلغ صحيح');
+            return;
+        }
+        
+        // حساب أصل الفاتورة والضريبة
+        currentOriginal = amountWithVat / 1.14;
+        currentVat = currentOriginal * 0.14;
+        
+        document.getElementById('originalAmount').innerText = currentOriginal.toFixed(2);
+        document.getElementById('vatAmount').innerText = currentVat.toFixed(2);
+        
+        // حساب الخصم الضريبي
+        updateTaxPercent();
+    }
+    
+    // تحديث نسبة الخصم الضريبي
+    function updateTaxPercent() {
+        const taxType = document.getElementById('taxType').value;
+        const percent = taxType === 'توريدات' ? 1 : 3;
+        
+        document.getElementById('taxPercentLabel').innerHTML = `${percent}% (${taxType})`;
+        
+        if (currentOriginal > 0) {
+            currentDiscount = currentOriginal * (percent / 100);
+            currentFinal = currentOriginal - currentDiscount;
+            
+            document.getElementById('discountAmount').innerText = currentDiscount.toFixed(2);
+            document.getElementById('finalAmount').innerText = currentFinal.toFixed(2);
+            document.getElementById('recordedValue').innerHTML = `${currentFinal.toFixed(2)} ج.م`;
+        }
+    }
+    
+    // حفظ الفاتورة
+    function saveInvoice() {
+        const invoiceNumber = document.getElementById('invoiceNumber').value.trim();
+        const invoiceDescription = document.getElementById('invoiceDescription').value.trim();
+        const amountWithVat = parseFloat(document.getElementById('amountWithVat').value);
+        const accountDebit = document.getElementById('accountDebit').value.trim();
+        const accountCredit = document.getElementById('accountCredit').value.trim();
+        
+        // التحقق من البيانات
+        if (!invoiceNumber) {
+            alert('الرجاء إدخال رقم الفاتورة');
+            return;
+        }
+        
+        if (!invoiceDescription) {
+            alert('الرجاء إدخال بيان الفاتورة');
+            return;
+        }
+        
+        if (isNaN(amountWithVat) || amountWithVat <= 0) {
+            alert('الرجاء حساب القيم أولاً');
+            return;
+        }
+        
+        if (!accountDebit) {
+            alert('الرجاء إدخال اسم الحساب (مدين)');
+            return;
+        }
+        
+        if (!accountCredit) {
+            alert('الرجاء إدخال اسم الحساب (دائن)');
+            return;
+        }
+        
+        // إنشاء كائن الفاتورة
+        const invoice = {
+            id: Date.now(),
+            date: new Date().toLocaleString('ar-EG'),
+            invoiceNumber: invoiceNumber,
+            description: invoiceDescription,
+            amountWithVat: amountWithVat,
+            originalAmount: currentOriginal,
+            vatAmount: currentVat,
+            taxType: document.getElementById('taxType').value,
+            discountAmount: currentDiscount,
+            finalAmount: currentFinal,
+            accountDebit: accountDebit,
+            accountCredit: accountCredit
+        };
+        
+        // إضافة الفاتورة إلى القائمة (في البداية لعرض الأحدث أولاً)
+        invoices.unshift(invoice);
+        
+        // حفظ في LocalStorage
+        saveData();
+        
+        // عرض في الجدول
+        displayInvoices();
+        
+        // عرض رسالة النجاح
+        alert(`✅ تم حفظ الفاتورة رقم ${invoiceNumber} بنجاح\n\nالقيد المحاسبي:\n${accountDebit} (مدين)    ${currentFinal.toFixed(2)}\n${accountCredit} (دائن)    ${currentFinal.toFixed(2)}`);
+        
+        // مسح حقول التسجيل فقط
+        document.getElementById('invoiceNumber').value = '';
+        document.getElementById('invoiceDescription').value = '';
+        document.getElementById('accountDebit').value = '';
+        document.getElementById('accountCredit').value = '';
+    }
+    
+    // عرض الفواتير في الجدول
+    function displayInvoices() {
+        const tbody = document.getElementById('invoicesTableBody');
+        
+        if (invoices.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="12" style="text-align: center;">لا توجد فواتير مسجلة</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = '';
+        
+        invoices.forEach(invoice => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = invoice.date;
+            row.insertCell(1).innerText = invoice.invoiceNumber;
+            row.insertCell(2).innerText = invoice.description;
+            row.insertCell(3).innerText = invoice.amountWithVat.toFixed(2);
+            row.insertCell(4).innerText = invoice.originalAmount.toFixed(2);
+            row.insertCell(5).innerText = invoice.vatAmount.toFixed(2);
+            row.insertCell(6).innerText = invoice.taxType;
+            row.insertCell(7).innerText = invoice.discountAmount.toFixed(2);
+            row.insertCell(8).innerText = invoice.finalAmount.toFixed(2);
+            row.insertCell(9).innerText = invoice.accountDebit;
+            row.insertCell(10).innerText = invoice.accountCredit;
+            
+            // زر حذف
+            const deleteCell = row.insertCell(11);
+            const deleteBtn = document.createElement('button');
+            deleteBtn.innerText = '🗑️ حذف';
+            deleteBtn.style.background = '#e74c3c';
+            deleteBtn.style.padding = '5px 10px';
+            deleteBtn.style.fontSize = '11px';
+            deleteBtn.onclick = () => deleteInvoice(invoice.id);
+            deleteCell.appendChild(deleteBtn);
+        });
+    }
+    
+    // حذف فاتورة
+    function deleteInvoice(id) {
+        if (confirm('هل أنت متأكد من حذف هذه الفاتورة؟')) {
+            invoices = invoices.filter(inv => inv.id !== id);
+            saveData();
+            displayInvoices();
+        }
+    }
+    
+    // مسح جميع الحقول
+    function clearAll() {
+        document.getElementById('amountWithVat').value = '';
+        document.getElementById('invoiceNumber').value = '';
+        document.getElementById('invoiceDescription').value = '';
+        document.getElementById('accountDebit').value = '';
+        document.getElementById('accountCredit').value = '';
+        document.getElementById('originalAmount').innerText = '0.00';
+        document.getElementById('vatAmount').innerText = '0.00';
+        document.getElementById('discountAmount').innerText = '0.00';
+        document.getElementById('finalAmount').innerText = '0.00';
+        document.getElementById('recordedValue').innerHTML = '0.00 ج.م';
+        
+        currentOriginal = 0;
+        currentVat = 0;
+        currentDiscount = 0;
+        currentFinal = 0;
+    }
+    
+    // تصدير إلى ملف CSV/Excel
+    function exportToExcel() {
+        if (invoices.length === 0) {
+            alert('لا توجد بيانات لتصديرها');
+            return;
+        }
+        
+        // إنشاء محتوى CSV
+        const headers = ['التاريخ', 'رقم الفاتورة', 'بيان الفاتورة', 'المبلغ شامل الضريبة', 
+                        'أصل الفاتورة', 'قيمة الضريبة 14%', 'نوع الخصم الضريبي', 'قيمة الخصم', 
+                        'صافي المبلغ', 'الحساب المدين', 'الحساب الدائن'];
+        
+        let csvContent = headers.join(',') + '\n';
+        
+        invoices.forEach(invoice => {
+            const row = [
+                `"${invoice.date}"`,
+                `"${invoice.invoiceNumber}"`,
+                `"${invoice.description}"`,
+                invoice.amountWithVat.toFixed(2),
+                invoice.originalAmount.toFixed(2),
+                invoice.vatAmount.toFixed(2),
+                `"${invoice.taxType}"`,
+                invoice.discountAmount.toFixed(2),
+                invoice.finalAmount.toFixed(2),
+                `"${invoice.accountDebit}"`,
+                `"${invoice.accountCredit}"`
+            ];
+            csvContent += row.join(',') + '\n';
+        });
+        
+        // إنشاء رابط التحميل
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        
+        link.href = url;
+        link.setAttribute('download', `فواتير_${new Date().toLocaleDateString()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        alert('تم تصدير البيانات بنجاح');
+    }
+    
+    // استيراد من ملف CSV/Excel
+    function importFromExcel() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.csv';
+        
+        input.onchange = function(e) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(event) {
+                const content = event.target.result;
+                const lines = content.split('\n');
+                
+                // تخطي سطر الرأس
+                const newInvoices = [];
+                
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (line) {
+                        const values = line.split(',');
+                        if (values.length >= 11) {
+                            // إزالة علامات الاقتباس
+                            const cleanValues = values.map(v => v.replace(/^"|"$/g, ''));
+                            
+                            const invoice = {
+                                id: Date.now() + i,
+                                date: cleanValues[0],
+                                invoiceNumber: cleanValues[1],
+                                description: cleanValues[2],
+                                amountWithVat: parseFloat(cleanValues[3]),
+                                originalAmount: parseFloat(cleanValues[4]),
+                                vatAmount: parseFloat(cleanValues[5]),
+                                taxType: cleanValues[6],
+                                discountAmount: parseFloat(cleanValues[7]),
+                                finalAmount: parseFloat(cleanValues[8]),
+                                accountDebit: cleanValues[9],
+                                accountCredit: cleanValues[10]
+                            };
+                            
+                            if (!isNaN(invoice.amountWithVat)) {
+                                newInvoices.push(invoice);
+                            }
+                        }
+                    }
+                }
+                
+                if (newInvoices.length > 0) {
+                    invoices = [...newInvoices, ...invoices];
+                    saveData();
+                    displayInvoices();
+                    alert(`تم استيراد ${newInvoices.length} فاتورة بنجاح`);
+                } else {
+                    alert('لم يتم العثور على بيانات صالحة في الملف');
+                }
+            };
+            
+            reader.readAsText(file, 'UTF-8');
+        };
+        
+        input.click();
+    }
+    
+    // تهيئة الصفحة
+    loadData();
+    
+    // حفظ اختصار لحساب القيم عند الضغط على Enter
+    document.getElementById('amountWithVat').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            calculate();
+        }
+    });
+</script>
+</body>
+</html>
